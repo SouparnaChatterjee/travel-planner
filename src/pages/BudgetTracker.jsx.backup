@@ -1,0 +1,393 @@
+﻿import React, { useState, useEffect } from 'react';
+import { useItinerary } from '../contexts/ItineraryContext';
+import {
+  DollarSign,
+  TrendingUp,
+  TrendingDown,
+  PieChart,
+  Plus,
+  Edit2,
+  Trash2,
+  Calendar,
+  MapPin,
+  CreditCard,
+  Wallet
+} from 'lucide-react';
+import Navbar from '../components/common/Navbar';
+import './BudgetTracker.css';
+
+function BudgetTracker() {
+  const { itineraries } = useItinerary();
+  const [selectedItinerary, setSelectedItinerary] = useState(null);
+  const [showExpenseModal, setShowExpenseModal] = useState(false);
+  const [newExpense, setNewExpense] = useState({
+    title: '',
+    amount: '',
+    category: 'food',
+    date: new Date().toISOString().split('T')[0],
+    description: ''
+  });
+
+  useEffect(() => {
+    if (itineraries.length > 0 && !selectedItinerary) {
+      setSelectedItinerary(itineraries[0]);
+    }
+  }, [itineraries, selectedItinerary]);
+
+  const expenseCategories = [
+    { value: 'food', label: '🍽️ Food & Dining', color: '#ef4444' },
+    { value: 'transport', label: '🚗 Transportation', color: '#10b981' },
+    { value: 'accommodation', label: '🏨 Accommodation', color: '#8b5cf6' },
+    { value: 'entertainment', label: '🎭 Entertainment', color: '#f59e0b' },
+    { value: 'shopping', label: '🛍️ Shopping', color: '#ec4899' },
+    { value: 'sightseeing', label: '🏛️ Sightseeing', color: '#3b82f6' },
+    { value: 'other', label: '📦 Other', color: '#64748b' }
+  ];
+
+  // Mock expense data
+  const expenses = [
+    { id: 1, title: 'Hotel Booking', amount: 450, category: 'accommodation', date: '2024-03-15', description: '3 nights at Grand Hotel' },
+    { id: 2, title: 'Flight Tickets', amount: 680, category: 'transport', date: '2024-03-14', description: 'Round trip flights' },
+    { id: 3, title: 'Dinner at Restaurant', amount: 85, category: 'food', date: '2024-03-16', description: 'Fine dining experience' },
+    { id: 4, title: 'Museum Entry', amount: 25, category: 'sightseeing', date: '2024-03-17', description: 'Louvre Museum tickets' },
+    { id: 5, title: 'Taxi Rides', amount: 45, category: 'transport', date: '2024-03-17', description: 'City transportation' }
+  ];
+
+  const totalExpenses = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+  const budgetRemaining = (selectedItinerary?.budget || 0) - totalExpenses;
+  const budgetUsedPercentage = selectedItinerary?.budget ? (totalExpenses / selectedItinerary.budget) * 100 : 0;
+
+  const getCategoryStats = () => {
+    return expenseCategories.map(category => {
+      const categoryExpenses = expenses.filter(exp => exp.category === category.value);
+      const total = categoryExpenses.reduce((sum, exp) => sum + exp.amount, 0);
+      return {
+        ...category,
+        total,
+        count: categoryExpenses.length,
+        percentage: totalExpenses > 0 ? (total / totalExpenses) * 100 : 0
+      };
+    }).filter(cat => cat.total > 0);
+  };
+
+  const handleAddExpense = (e) => {
+    e.preventDefault();
+    // Add expense logic would go here
+    console.log('Adding expense:', newExpense);
+    setNewExpense({
+      title: '',
+      amount: '',
+      category: 'food',
+      date: new Date().toISOString().split('T')[0],
+      description: ''
+    });
+    setShowExpenseModal(false);
+  };
+
+  const formatCurrency = (amount) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD'
+    }).format(amount);
+  };
+
+  return (
+    <div className="budget-tracker">
+      <Navbar />
+      
+      <div className="budget-container">
+        {/* Header */}
+        <div className="budget-header">
+          <div className="header-info">
+            <h1>Budget Tracker</h1>
+            <p>Keep track of your travel expenses</p>
+          </div>
+          
+          <div className="header-actions">
+            <select 
+              value={selectedItinerary?.id || ''}
+              onChange={(e) => {
+                const trip = itineraries.find(t => t.id === e.target.value);
+                setSelectedItinerary(trip);
+              }}
+              className="trip-selector"
+            >
+              <option value="">Select a trip...</option>
+              {itineraries.map(trip => (
+                <option key={trip.id} value={trip.id}>
+                  {trip.title}
+                </option>
+              ))}
+            </select>
+            
+            <button 
+              className="add-expense-btn"
+              onClick={() => setShowExpenseModal(true)}
+            >
+              <Plus size={18} />
+              Add Expense
+            </button>
+          </div>
+        </div>
+
+        {selectedItinerary ? (
+          <>
+            {/* Budget Overview */}
+            <div className="budget-overview">
+              <div className="overview-cards">
+                <div className="overview-card total-budget">
+                  <div className="card-icon">
+                    <Wallet size={24} />
+                  </div>
+                  <div className="card-content">
+                    <h3>Total Budget</h3>
+                    <p className="amount">{formatCurrency(selectedItinerary.budget)}</p>
+                  </div>
+                </div>
+                
+                <div className="overview-card spent">
+                  <div className="card-icon">
+                    <CreditCard size={24} />
+                  </div>
+                  <div className="card-content">
+                    <h3>Total Spent</h3>
+                    <p className="amount">{formatCurrency(totalExpenses)}</p>
+                    <span className="percentage">{budgetUsedPercentage.toFixed(1)}% of budget</span>
+                  </div>
+                </div>
+                
+                <div className={overview-card remaining ${budgetRemaining < 0 ? 'negative' : ''}}>
+                  <div className="card-icon">
+                    {budgetRemaining >= 0 ? <TrendingUp size={24} /> : <TrendingDown size={24} />}
+                  </div>
+                  <div className="card-content">
+                    <h3>Remaining</h3>
+                    <p className="amount">{formatCurrency(Math.abs(budgetRemaining))}</p>
+                    <span className="status">
+                      {budgetRemaining >= 0 ? 'Under budget' : 'Over budget'}
+                    </span>
+                  </div>
+                </div>
+                
+                <div className="overview-card expenses-count">
+                  <div className="card-icon">
+                    <PieChart size={24} />
+                  </div>
+                  <div className="card-content">
+                    <h3>Total Expenses</h3>
+                    <p className="amount">{expenses.length}</p>
+                    <span className="details">transactions recorded</span>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Budget Progress Bar */}
+              <div className="budget-progress">
+                <div className="progress-header">
+                  <span>Budget Usage</span>
+                  <span>{budgetUsedPercentage.toFixed(1)}%</span>
+                </div>
+                <div className="progress-bar">
+                  <div 
+                    className={progress-fill ${budgetUsedPercentage > 100 ? 'over-budget' : budgetUsedPercentage > 80 ? 'warning' : ''}}
+                    style={{width: ${Math.min(budgetUsedPercentage, 100)}%}}
+                  ></div>
+                </div>
+                {budgetUsedPercentage > 100 && (
+                  <div className="over-budget-indicator">
+                    <span>⚠️ You're {(budgetUsedPercentage - 100).toFixed(1)}% over budget</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Main Content */}
+            <div className="budget-main">
+              {/* Category Breakdown */}
+              <div className="category-breakdown">
+                <div className="section-header">
+                  <h2>Spending by Category</h2>
+                </div>
+                
+                <div className="categories-grid">
+                  {getCategoryStats().map(category => (
+                    <div key={category.value} className="category-card">
+                      <div className="category-header">
+                        <span className="category-label">{category.label}</span>
+                        <span className="category-amount">{formatCurrency(category.total)}</span>
+                      </div>
+                      
+                      <div className="category-progress">
+                        <div className="category-bar">
+                          <div 
+                            className="category-fill"
+                            style={{
+                              width: ${category.percentage}%,
+                              backgroundColor: category.color
+                            }}
+                          ></div>
+                        </div>
+                        <span className="category-percentage">{category.percentage.toFixed(1)}%</span>
+                      </div>
+                      
+                      <div className="category-meta">
+                        <span>{category.count} transaction{category.count !== 1 ? 's' : ''}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Recent Expenses */}
+              <div className="recent-expenses">
+                <div className="section-header">
+                  <h2>Recent Expenses</h2>
+                  <button className="view-all-btn">View All</button>
+                </div>
+                
+                <div className="expenses-list">
+                  {expenses.map(expense => {
+                    const category = expenseCategories.find(cat => cat.value === expense.category);
+                    return (
+                      <div key={expense.id} className="expense-item">
+                        <div className="expense-icon" style={{backgroundColor: category?.color + '20', color: category?.color}}>
+                          {category?.label.charAt(0)}
+                        </div>
+                        
+                        <div className="expense-info">
+                          <h4>{expense.title}</h4>
+                          <div className="expense-meta">
+                            <span>{category?.label}</span>
+                            <span>•</span>
+                            <span>{new Date(expense.date).toLocaleDateString()}</span>
+                          </div>
+                          {expense.description && (
+                            <p className="expense-description">{expense.description}</p>
+                          )}
+                        </div>
+                        
+                        <div className="expense-amount">
+                          <span className="amount">{formatCurrency(expense.amount)}</span>
+                          <div className="expense-actions">
+                            <button className="action-btn">
+                              <Edit2 size={14} />
+                            </button>
+                            <button className="action-btn danger">
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="no-trip-selected">
+            <DollarSign size={64} />
+            <h2>Select a trip to track expenses</h2>
+            <p>Choose a trip from the dropdown above to start managing your budget</p>
+          </div>
+        )}
+      </div>
+
+      {/* Add Expense Modal */}
+      {showExpenseModal && (
+        <div className="modal-overlay" onClick={() => setShowExpenseModal(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Add New Expense</h2>
+              <button 
+                className="close-btn"
+                onClick={() => setShowExpenseModal(false)}
+              >
+                ×
+              </button>
+            </div>
+            
+            <form onSubmit={handleAddExpense} className="expense-form">
+              <div className="form-row">
+                <div className="form-group">
+                  <label>Expense Title *</label>
+                  <input
+                    type="text"
+                    value={newExpense.title}
+                    onChange={(e) => setNewExpense({...newExpense, title: e.target.value})}
+                    placeholder="e.g., Hotel booking"
+                    required
+                  />
+                </div>
+                
+                <div className="form-group">
+                  <label>Amount (USD) *</label>
+                  <input
+                    type="number"
+                    value={newExpense.amount}
+                    onChange={(e) => setNewExpense({...newExpense, amount: e.target.value})}
+                    placeholder="0.00"
+                    min="0"
+                    step="0.01"
+                    required
+                  />
+                </div>
+              </div>
+              
+              <div className="form-row">
+                <div className="form-group">
+                  <label>Category</label>
+                  <select
+                    value={newExpense.category}
+                    onChange={(e) => setNewExpense({...newExpense, category: e.target.value})}
+                  >
+                    {expenseCategories.map(cat => (
+                      <option key={cat.value} value={cat.value}>
+                        {cat.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                
+                <div className="form-group">
+                  <label>Date</label>
+                  <input
+                    type="date"
+                    value={newExpense.date}
+                    onChange={(e) => setNewExpense({...newExpense, date: e.target.value})}
+                  />
+                </div>
+              </div>
+              
+              <div className="form-group">
+                <label>Description</label>
+                <textarea
+                  value={newExpense.description}
+                  onChange={(e) => setNewExpense({...newExpense, description: e.target.value})}
+                  placeholder="Add any additional details..."
+                  rows="3"
+                />
+              </div>
+              
+              <div className="modal-actions">
+                <button 
+                  type="button" 
+                  className="btn btn-secondary"
+                  onClick={() => setShowExpenseModal(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary">
+                  <Plus size={18} />
+                  Add Expense
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default BudgetTracker;
