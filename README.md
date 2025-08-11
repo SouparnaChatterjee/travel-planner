@@ -1,13 +1,19 @@
 TravelPlanner
 Introduction
+
 TravelPlanner is a comprehensive web application designed to streamline the travel planning experience. Built with modern React technologies, it provides users with an all-in-one platform to plan itineraries, manage budgets, explore destinations, track accommodations, and monitor their travel achievements. The application solves the common problem of fragmented travel planning by consolidating multiple travel-related functionalities into a single, user-friendly interface.
+
 Project Type
 Frontend
+
 Deployed App
 Frontend: https://profound-heliotrope-8b7792.netlify.app/
 Backend: N/A (Frontend-only application with localStorage)
 Database: LocalStorage (Browser-based persistence)
+
+
 Directory Structure
+
 travelplanner/
 ├─ public/
 │  ├─ index.html
